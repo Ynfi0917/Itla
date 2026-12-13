@@ -1,0 +1,209 @@
+using System;
+
+bool continuar = true;
+
+while (continuar)
+{
+    Console.Clear();
+    Console.WriteLine("=========================================================");
+    Console.WriteLine("        CALCULADORA        ");
+    Console.WriteLine("=========================================================");
+    Console.WriteLine(" 1. Sumar");
+    Console.WriteLine(" 2. Restar");
+    Console.WriteLine(" 3. Multiplicar");
+    Console.WriteLine(" 4. Dividir");
+    Console.WriteLine(" 5. Evaluar aprobación de estudiante");
+    Console.WriteLine(" 6. Salir");
+    Console.WriteLine("---------------------------------------------------------");
+    Console.Write(" Seleccione una opción (1-6): ");
+
+    string? entradaOpcion = Console.ReadLine();
+
+    switch (entradaOpcion)
+    {
+        case "1":
+        case "2":
+        case "3":
+        case "4":
+            ProcesarOperacionAritmetica(entradaOpcion);
+            break;
+
+        case "5":
+            ProcesarEvaluacionEstudiante();
+            break;
+
+        case "6":
+            Console.Write("\n ¿Está seguro que desea salir? (S/N): ");
+            string? respuesta = Console.ReadLine()?.Trim().ToUpper();
+            if (respuesta == "S")
+            {
+                continuar = false;
+                Console.WriteLine("\n Saliendo del programa...");
+            }
+            break;
+
+        default:
+            Console.WriteLine("\n Error: Opción no válida. Intente de nuevo.");
+            Pausar();
+            break;
+    }
+}
+
+void ProcesarOperacionAritmetica(string operacion)
+{
+    string nombreOperacion = operacion switch
+    {
+        "1" => "SUMA",
+        "2" => "RESTA",
+        "3" => "MULTIPLICACIÓN",
+        "4" => "DIVISIÓN",
+        _ => ""
+    };
+
+    Console.Clear();
+    Console.WriteLine($"--- {nombreOperacion} ---");
+
+    try
+    {
+        Console.Write(" Ingrese el primer número: ");
+        double num1 = Convert.ToDouble(Console.ReadLine());
+
+        Console.Write(" Ingrese el segundo número: ");
+        double num2 = Convert.ToDouble(Console.ReadLine());
+
+        double resultado = 0;
+
+        switch (operacion)
+        {
+            case "1":
+                resultado = num1 + num2;
+                Console.WriteLine($"\n Resultado: {num1} + {num2} = {resultado}");
+                break;
+            case "2":
+                resultado = num1 - num2;
+                Console.WriteLine($"\n Resultado: {num1} - {num2} = {resultado}");
+                break;
+            case "3":
+                resultado = num1 * num2;
+                Console.WriteLine($"\n Resultado: {num1} * {num2} = {resultado}");
+                break;
+            case "4":
+                if (num2 == 0)
+                {
+                    throw new DivideByZeroException("No se puede dividir entre cero.");
+                }
+                resultado = num1 / num2;
+                Console.WriteLine($"\n Resultado: {num1} / {num2} = {resultado}");
+                break;
+        }
+    }
+    catch (FormatException)
+    {
+        Console.WriteLine("\n Error: El valor ingresado no es un número válido.");
+    }
+    catch (OverflowException)
+    {
+        Console.WriteLine("\n Error: El número ingresado es demasiado grande.");
+    }
+    catch (DivideByZeroException ex)
+    {
+        Console.WriteLine($"\n Error: {ex.Message}");
+    }
+    catch (Exception ex)
+    {
+        Console.WriteLine($"\n Error inesperado: {ex.Message}");
+    }
+    finally
+    {
+        Pausar();
+    }
+}
+
+void ProcesarEvaluacionEstudiante()
+{
+    Console.Clear();
+    Console.WriteLine("--- EVALUACIÓN DE ESTUDIANTE ---");
+
+    try
+    {
+        Console.Write(" Nombre del estudiante: ");
+        string? nombre = Console.ReadLine();
+        while (string.IsNullOrWhiteSpace(nombre))
+        {
+            Console.Write(" El nombre no puede estar vacío. Ingrese nombre: ");
+            nombre = Console.ReadLine();
+        }
+
+        Console.Write(" Cantidad de calificaciones (mínimo 1): ");
+        int cantidad = LeerNumeroEntero();
+        while (cantidad <= 0)
+        {
+            Console.Write(" Debe ingresar al menos 1 calificación: ");
+            cantidad = LeerNumeroEntero();
+        }
+
+        double sumaCalificaciones = 0;
+        for (int i = 1; i <= cantidad; i++)
+        {
+            double nota = -1;
+            while (nota < 0 || nota > 100)
+            {
+                Console.Write($" Calificación {i} (0-100): ");
+                nota = LeerNumeroDouble();
+                if (nota < 0 || nota > 100)
+                {
+                    Console.WriteLine(" Error: La calificación debe estar entre 0 y 100.");
+                }
+            }
+            sumaCalificaciones += nota;
+        }
+
+        double promedio = sumaCalificaciones / cantidad;
+        bool aprobado = promedio >= 70.0;
+
+        Console.WriteLine("\n---------------------------------------------------------");
+        Console.WriteLine($" Estudiante: {nombre}");
+        Console.WriteLine($" Promedio Final: {promedio:F2} / 100");
+        Console.WriteLine(aprobado ? " Estado: APROBADO" : " Estado: REPROBADO");
+    }
+    catch (Exception ex)
+    {
+        Console.WriteLine($"\n Error en la evaluación: {ex.Message}");
+    }
+    finally
+    {
+        Pausar();
+    }
+}
+
+double LeerNumeroDouble()
+{
+    while (true)
+    {
+        string? entrada = Console.ReadLine();
+        if (double.TryParse(entrada, out double numero))
+        {
+            return numero;
+        }
+        Console.Write(" Entrada inválida. Ingrese un número válido: ");
+    }
+}
+
+int LeerNumeroEntero()
+{
+    while (true)
+    {
+        string? entrada = Console.ReadLine();
+        if (int.TryParse(entrada, out int numero))
+        {
+            return numero;
+        }
+        Console.Write(" Entrada inválida. Ingrese un número entero: ");
+    }
+}
+
+void Pausar()
+{
+    Console.WriteLine("\n Presione cualquier tecla para continuar...");
+    Console.ReadKey();
+}
